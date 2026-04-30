@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberChange Manager</title>
+  <!-- Google Fonts — Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔒</text></svg>">
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     LOGIN SCREEN
+     Both screens start hidden; boot() in app.js shows the correct one
+     ════════════════════════════════════════════════════════════════════ -->
+<div id="login-screen" style="display:none">
+  <div class="login-card">
+
+    <div class="login-logo">
+      <div class="login-logo-icon">🔒</div>
+      <div class="login-logo-text">
+        <h1>CyberChange Manager</h1>
+        <p>Cybersecurity Change Management Platform</p>
+      </div>
+    </div>
+
+    <h2 class="login-title">Welcome back</h2>
+    <p class="login-subtitle">Sign in to access the change management portal</p>
+
+    <div id="login-error" class="login-error"></div>
+
+    <form id="login-form" autocomplete="on">
+      <div class="form-group">
+        <label class="form-label required" for="login-email">Email Address</label>
+        <input
+          type="email" id="login-email" class="form-input"
+          placeholder="you@company.com"
+          required autocomplete="email"
+        >
+      </div>
+      <div class="form-group">
+        <label class="form-label required" for="login-password">Password</label>
+        <input
+          type="password" id="login-password" class="form-input"
+          placeholder="••••••••"
+          required autocomplete="current-password"
+        >
+      </div>
+      <button type="submit" id="login-btn" class="btn btn-primary btn-lg" style="width:100%;margin-top:8px">
+        Sign In
+      </button>
+    </form>
+
+    <!-- Default credentials hint — remove in production -->
+    <div style="margin-top:24px;padding:14px 16px;background:rgba(37,99,235,0.08);
+                border:1px solid rgba(37,99,235,0.2);border-radius:8px;">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+                  color:var(--accent-cyan);margin-bottom:8px;">Default Admin Credentials</div>
+      <div style="font-size:12px;color:var(--text-secondary);display:grid;gap:4px">
+        <div><span style="color:var(--text-muted);width:70px;display:inline-block">Email:</span>
+             <code style="color:var(--text-primary)">admin@changeman.local</code></div>
+        <div><span style="color:var(--text-muted);width:70px;display:inline-block">Password:</span>
+             <code style="color:var(--text-primary)">Admin@123456</code></div>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:8px">
+        ⚠ Change these credentials after first login in production.
+      </div>
+    </div>
+
+  </div>
+</div><!-- /login-screen -->
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     MAIN APPLICATION SHELL
+     ════════════════════════════════════════════════════════════════════ -->
+<div id="app" style="display:none">
+
+  <!-- ── Sidebar ─────────────────────────────────────────────────────── -->
+  <aside id="sidebar">
+
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <div class="logo">
+        <div class="logo-icon">🔒</div>
+        <div>
+          <div>CyberChange</div>
+          <div class="tagline">Change Management</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+
+      <div class="nav-section-label">Overview</div>
+
+      <div class="nav-item" data-view="dashboard" title="Dashboard">
+        <span class="nav-icon">📊</span>
+        <span>Dashboard</span>
+      </div>
+
+      <div class="nav-section-label" style="margin-top:12px">Changes</div>
+
+      <div class="nav-item" data-view="changes" title="All Change Requests">
+        <span class="nav-icon">📋</span>
+        <span>All Changes</span>
+      </div>
+
+      <div class="nav-item" data-view="create" title="Create New Change">
+        <span class="nav-icon">➕</span>
+        <span>New Change</span>
+      </div>
+
+      <div class="nav-item" data-view="approvals" title="My Pending Approvals">
+        <span class="nav-icon">✅</span>
+        <span>My Approvals</span>
+        <!-- Badge — shown when pending count > 0 -->
+        <span id="pending-badge" class="nav-badge" style="display:none">0</span>
+      </div>
+
+      <!-- Admin-only section — hidden for non-admins by JS -->
+      <div id="nav-admin-section">
+        <div class="nav-section-label" style="margin-top:12px">Administration</div>
+        <div class="nav-item" data-view="users" title="User Management">
+          <span class="nav-icon">👥</span>
+          <span>User Management</span>
+        </div>
+      </div>
+
+    </nav>
+
+    <!-- User Footer -->
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="sidebar-user-avatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-user-name">Loading…</div>
+          <div class="user-role" id="sidebar-user-role"></div>
+        </div>
+        <button class="btn-logout" onclick="logout()" title="Sign Out" aria-label="Sign Out">⎋</button>
+      </div>
+    </div>
+
+  </aside><!-- /sidebar -->
+
+
+  <!-- ── Main Content Area ───────────────────────────────────────────── -->
+  <div id="main-content">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm" onclick="loadCreateChange()" title="Create a new change request">
+          ➕ New Change
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable page body — all views render here -->
+    <div class="page-body">
+
+
+      <!-- ══════════════════════════════════════════════════════════
+           VIEW: DASHBOARD
+           ══════════════════════════════════════════════════════════ -->
+      <div id="view-dashboard" class="view">
+
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Dashboard</h1>
+            <p class="section-subtitle">Real-time overview of change management activity</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="loadDashboard()">🔄 Refresh</button>
+        </div>
+
+        <!-- Stats cards — populated by renderDashboardStats() in app.js -->
+        <div id="dashboard-stats">
+          <div class="loading-overlay"><div class="spinner"></div> Loading statistics…</div>
+        </div>
+
+        <!-- Activity feed -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🕐 Recent Activity</div>
+              <div class="card-subtitle">Latest actions across all change requests</div>
+            </div>
+          </div>
+          <div id="dashboard-activity">
+            <div class="loading-overlay"><div class="spinner"></div> Loading activity…</div>
+          </div>
+        </div>
+
+      </div><!-- /view-dashboard -->
+
+
+      <!-- ══════════════════════════════════════════════════════════
+           VIEW: CHANGE REQUESTS LIST
+           ══════════════════════════════════════════════════════════ -->
+      <div id="view-changes" class="view">
+
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Change Requests</h1>
+            <p class="section-subtitle">All change requests visible to you</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="loadCreateChange()">➕ New Change</button>
+        </div>
+
+        <!-- Search & Filters -->
+        <div class="filter-bar">
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input
+              type="text" class="search-input" id="changes-search"
+              placeholder="Search by title or requester…"
+              aria-label="Search change requests"
+            >
+          </div>
+
+          <select class="filter-select" id="changes-status-filter" aria-label="Filter by status">
+            <option value="">All Statuses</option>
+            <option value="Draft">📝 Draft</option>
+            <option value="Pending Approval">⏳ Pending Approval</option>
+            <option value="Approved">✅ Approved</option>
+            <option value="Rejected">❌ Rejected</option>
+            <option value="Implemented">🚀 Implemented</option>
+          </select>
+
+          <select class="filter-select" id="changes-type-filter" aria-label="Filter by type">
+            <option value="">All Types</option>
+            <option value="Standard">📋 Standard</option>
+            <option value="Emergency/Critical">🚨 Emergency / Critical</option>
+          </select>
+
+          <button class="btn btn-ghost btn-sm" onclick="loadChangesList()">🔄 Refresh</button>
+        </div>
+
+        <!-- Changes Table -->
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:90px">ID</th>
+                <th>Title</th>
+                <th style="width:160px">Type</th>
+                <th style="width:110px">Risk</th>
+                <th style="width:160px">Status</th>
+                <th style="width:150px">Requester</th>
+                <th style="width:130px">Planned Date</th>
+              </tr>
+            </thead>
+            <tbody id="changes-table-body">
+              <tr>
+                <td colspan="7">
+                  <div class="loading-overlay"><div class="spinner"></div> Loading…</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div><!-- /view-changes -->
+
+
+      <!-- ══════════════════════════════════════════════════════════
+           VIEW: CHANGE DETAIL
+           Content rendered entirely by renderChangeDetail() in app.js
+           ══════════════════════════════════════════════════════════ -->
+      <div id="view-change-detail" class="view">
+        <div id="change-detail-content">
+          <div class="loading-overlay"><div class="spinner"></div> Loading change request…</div>
+        </div>
+      </div><!-- /view-change-detail -->
+
+
+      <!-- ══════════════════════════════════════════════════════════
+           VIEW: CREATE / EDIT CHANGE REQUEST
+           ══════════════════════════════════════════════════════════ -->
+      <div id="view-create-change" class="view">
+
+        <div class="section-header">
+          <div>
+            <!-- Title updated dynamically by renderChangeForm() -->
+            <h1 class="section-title" id="change-form-title">New Change Request</h1>
+            <p class="section-subtitle">
+              Complete all required fields. Use the AI Analysis button to get a Claude-powered
+              classification suggestion before submitting.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <!-- Form injected by renderChangeForm() in app.js -->
+          <div id="change-form-content">
+            <div class="loading-overlay"><div class="spinner"></div> Loading form…</div>
+          </div>
+        </div>
+
+      </div><!-- /view-create-change -->
+
+
+      <!-- ══════════════════════════════════════════════════════════
+           VIEW: MY APPROVALS (CAB Members & Admins)
+           ══════════════════════════════════════════════════════════ -->
+      <div id="view-approvals" class="view">
+
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">My Approvals</h1>
+            <p class="section-subtitle">
+              Change requests assigned to you that are awaiting your CAB decision
+            </p>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="loadApprovals()">🔄 Refresh</button>
+        </div>
+
+        <!-- Approval cards rendered by renderApprovalsList() -->
+        <div id="approvals-content">
+          <div class="loading-overlay"><div class="spinner"></div> Loading pending approvals…</div>
+        </div>
+
+      </div><!-- /view-approvals -->
+
+
+      <!-- ══════════════════════════════════════════════════════════
+           VIEW: USER MANAGEMENT  (Admin only)
+           ══════════════════════════════════════════════════════════ -->
+      <div id="view-users" class="view">
+
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">User Management</h1>
+            <p class="section-subtitle">Add, edit, and manage user accounts and their roles</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openUserModal()">➕ Add User</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>User</th>
+                <th style="width:160px">Role</th>
+                <th style="width:160px">Department</th>
+                <th style="width:120px">Status</th>
+                <th style="width:120px">Created</th>
+                <th style="width:180px">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-table-body">
+              <tr>
+                <td colspan="6">
+                  <div class="loading-overlay"><div class="spinner"></div> Loading users…</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div><!-- /view-users -->
+
+
+    </div><!-- /page-body -->
+  </div><!-- /main-content -->
+
+</div><!-- /app -->
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     MODALS
+     ════════════════════════════════════════════════════════════════════ -->
+
+<!-- ── CAB Vote Modal ──────────────────────────────────────────────── -->
+<div id="vote-modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="vote-modal-title">
+  <div id="vote-modal" class="modal">
+
+    <div class="modal-header">
+      <h2 class="modal-title" id="vote-modal-title">Submit Decision</h2>
+      <button class="modal-close" onclick="closeModal('vote-modal')" aria-label="Close">×</button>
+    </div>
+
+    <div class="modal-body">
+
+      <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;
+                  background:var(--bg-elevated);border-radius:8px;margin-bottom:20px">
+        <span style="font-size:13px;color:var(--text-secondary)">Your decision:</span>
+        <span id="vote-decision-display" class="badge"></span>
+      </div>
+
+      <!-- Rejection reason — shown only for rejections -->
+      <div id="vote-reason-section">
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label required" for="vote-reason-input">Reason for Rejection</label>
+          <textarea
+            id="vote-reason-input"
+            class="form-textarea"
+            rows="4"
+            placeholder="Provide a clear, actionable reason for rejecting this change request.
+This will be recorded in the audit trail and emailed directly to the requester."
+          ></textarea>
+          <div class="form-hint">
+            ℹ️ A rejection reason is mandatory and will be visible in the audit trail.
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('vote-modal')">Cancel</button>
+      <button id="vote-submit-btn" class="btn btn-success">Confirm Decision</button>
+    </div>
+
+  </div>
+</div><!-- /vote-modal-overlay -->
+
+
+<!-- ── User Create/Edit Modal ──────────────────────────────────────── -->
+<div id="user-modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
+  <div id="user-modal" class="modal">
+
+    <div class="modal-header">
+      <h2 class="modal-title" id="user-modal-title">Add New User</h2>
+      <button class="modal-close" onclick="closeModal('user-modal')" aria-label="Close">×</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Form fields injected by openUserModal() in app.js -->
+      <div id="user-form-fields"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('user-modal')">Cancel</button>
+      <button id="user-save-btn" class="btn btn-primary">Save User</button>
+    </div>
+
+  </div>
+</div><!-- /user-modal-overlay -->
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     TOAST NOTIFICATION CONTAINER
+     ════════════════════════════════════════════════════════════════════ -->
+<div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     SCRIPTS
+     ════════════════════════════════════════════════════════════════════ -->
+<script src="/static/js/app.js"></script>
+
+<!-- Topbar title sync — updates the topbar heading when views switch -->
+<script>
+  // Patch showView (defined in app.js) to keep the topbar title in sync
+  const _VIEW_TITLES = {
+    'view-dashboard':     'Dashboard',
+    'view-changes':       'Change Requests',
+    'view-change-detail': 'Change Detail',
+    'view-create-change': 'New Change Request',
+    'view-approvals':     'My Approvals',
+    'view-users':         'User Management',
+  };
+
+  // Wait for app.js to define showView, then wrap it
+  document.addEventListener('DOMContentLoaded', () => {
+    const _origShowView = window.showView;
+    window.showView = function(viewId) {
+      _origShowView(viewId);
+      const titleEl = document.getElementById('topbar-title');
+      if (titleEl) titleEl.textContent = _VIEW_TITLES[viewId] || 'CyberChange Manager';
+    };
+  });
+</script>
+
+</body>
+</html>

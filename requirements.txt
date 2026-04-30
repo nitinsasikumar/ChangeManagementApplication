@@ -1,0 +1,32 @@
+# ── Web framework ────────────────────────────────────────────────────────────
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+
+# ── Database ─────────────────────────────────────────────────────────────────
+# sqlalchemy>=2.0.36 required for Python 3.12+ compatibility
+sqlalchemy>=2.0.36
+
+# ── Auth ─────────────────────────────────────────────────────────────────────
+python-jose[cryptography]==3.3.0
+# bcrypt must stay on 4.x — passlib is incompatible with bcrypt 5+
+bcrypt==4.0.1
+passlib[bcrypt]==1.7.4
+
+# ── Request parsing ───────────────────────────────────────────────────────────
+python-multipart==0.0.6
+
+# ── Configuration ─────────────────────────────────────────────────────────────
+python-dotenv==1.0.0
+
+# ── AI integration ────────────────────────────────────────────────────────────
+anthropic>=0.19.0
+
+# ── Background scheduler ──────────────────────────────────────────────────────
+apscheduler==3.10.4
+
+# ── Static files ─────────────────────────────────────────────────────────────
+aiofiles==23.2.1
+
+# ── Validation — use >=2.7.0 for pre-built wheels on Python 3.12+ ───────────
+pydantic[email]>=2.7.0
+email-validator>=2.1.0
