@@ -1,4 +1,4 @@
-# 🔒 CyberChange Manager
+# CyberChange Manager
 
 A full-stack **Cybersecurity Change Management** application built with **FastAPI** (Python) and a clean vanilla-JS frontend. It implements a complete CAB (Change Advisory Board) approval workflow with AI-powered risk analysis via the Anthropic Claude API.
 
